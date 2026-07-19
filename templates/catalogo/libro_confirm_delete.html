@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Eliminar Libro | BiblioTech{% endblock %}
+{% block header_title %}Confirmar Eliminación de Libro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card-premium border-danger">
+            <div class="card-header-clean bg-danger bg-opacity-10 text-danger border-danger border-opacity-25">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-exclamation-octagon-fill fs-4"></i>
+                    <h5 class="fw-bold mb-0">Atención: Eliminación de Obra Literaria</h5>
+                </div>
+            </div>
+
+            <div class="p-4 text-center">
+                <div class="mb-4 mt-2">
+                    <i class="bi bi-journal-x text-danger" style="font-size: 3.5rem;"></i>
+                </div>
+                
+                <h5 class="fw-bold mb-2">¿Estás seguro de eliminar el libro "{{ object.titulo }}"?</h5>
+                <p class="text-muted mb-4">
+                    Estás a punto de dar de baja este título del catálogo de la biblioteca.
+                    {% if object.ejemplares.count > 0 %}
+                        <div class="alert alert-danger small py-3 text-start">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i> <strong>¡Advertencia Crítica!</strong>
+                            <br>Este libro tiene actualmente <strong>{{ object.ejemplares.count }} ejemplar(es) (copias físicas)</strong> registrados en el inventario. Al eliminar el libro en cascada, <strong>todas estas copias físicas también serán eliminadas</strong> de la base de datos.
+                        </div>
+                    {% endif %}
+                </p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-2 border-top pt-3">
+                        <a href="{% url 'libro_list' %}" class="btn btn-light px-4 border">Cancelar y Regresar</a>
+                        <button type="submit" class="btn btn-danger px-4 shadow-sm">
+                            <i class="bi bi-trash-fill"></i> Sí, Eliminar Libro y sus Copias
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

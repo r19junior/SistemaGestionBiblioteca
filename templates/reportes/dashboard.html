@@ -1,0 +1,314 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard y Gráficos Estadísticos | BiblioTech{% endblock %}
+{% block header_title %}Inteligencia Bibliográfica y Circulación en Tiempo Real{% endblock %}
+
+{% block content %}
+<!-- CDN Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Tarjetas KPI del Dashboard -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card-premium h-100 p-3 d-flex flex-row align-items-center gap-3 border-start border-4 border-primary">
+            <div class="rounded-circle bg-primary bg-opacity-10 text-primary p-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
+                <i class="bi bi-book-half fs-3"></i>
+            </div>
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase">Total Títulos / Copias</div>
+                <div class="fs-4 fw-bold text-dark">{{ total_libros }} <span class="fs-6 text-muted fw-normal">({{ total_ejemplares }} físicas)</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card-premium h-100 p-3 d-flex flex-row align-items-center gap-3 border-start border-4 border-success">
+            <div class="rounded-circle bg-success bg-opacity-10 text-success p-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
+                <i class="bi bi-check-circle-fill fs-3"></i>
+            </div>
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase">Copias Disponibles</div>
+                <div class="fs-4 fw-bold text-success">{{ ejemplares_disponibles }} <span class="fs-6 text-muted fw-normal">en estante</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card-premium h-100 p-3 d-flex flex-row align-items-center gap-3 border-start border-4 border-warning">
+            <div class="rounded-circle bg-warning bg-opacity-10 text-warning p-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
+                <i class="bi bi-arrow-left-right fs-3"></i>
+            </div>
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase">Préstamos Activos</div>
+                <div class="fs-4 fw-bold text-dark">{{ prestamos_activos }} <span class="badge bg-danger ms-1">{{ prestamos_vencidos }} vencidos</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card-premium h-100 p-3 d-flex flex-row align-items-center gap-3 border-start border-4 border-danger">
+            <div class="rounded-circle bg-danger bg-opacity-10 text-danger p-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
+                <i class="bi bi-exclamation-triangle-fill fs-3"></i>
+            </div>
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase">Multas Pendientes</div>
+                <div class="fs-4 fw-bold text-danger">{{ multas_pendientes_count }} <span class="fs-6 fw-normal text-muted">(S/ {{ monto_multas_pendientes|default:"0.00" }})</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Grid de Gráficos Chart.js -->
+<div class="row g-4 mb-4">
+    <!-- Gráfico 1: Préstamos por Mes (Evolución) -->
+    <div class="col-12 col-lg-8">
+        <div class="card-premium h-100 p-4">
+            <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                <h6 class="fw-bold text-dark m-0"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>Evolución de Préstamos Registrados (Últimos 6 Meses)</h6>
+                <span class="badge bg-light text-muted border">Circulación Mensual</span>
+            </div>
+            <div style="height: 300px;">
+                <canvas id="chartMeses"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfico 2: Estado del Inventario de Ejemplares (Doughnut) -->
+    <div class="col-12 col-lg-4">
+        <div class="card-premium h-100 p-4">
+            <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                <h6 class="fw-bold text-dark m-0"><i class="bi bi-pie-chart-fill me-2 text-success"></i>Estado del Inventario</h6>
+                <span class="badge bg-light text-muted border">Distribución</span>
+            </div>
+            <div style="height: 300px; display: flex; justify-content: center; align-items: center;">
+                <canvas id="chartEstados"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Gráfico 3: Libros Más Prestados (Horizontal Bar) -->
+    <div class="col-12 col-lg-6">
+        <div class="card-premium h-100 p-4">
+            <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                <h6 class="fw-bold text-dark m-0"><i class="bi bi-trophy-fill me-2 text-warning"></i>Top Libros Más Solicitados</h6>
+                <span class="badge bg-light text-muted border">Ranking Obras</span>
+            </div>
+            <div style="height: 280px;">
+                <canvas id="chartLibros"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfico 4: Categorías Más Populares (Doughnut/Bar) -->
+    <div class="col-12 col-lg-6">
+        <div class="card-premium h-100 p-4">
+            <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                <h6 class="fw-bold text-dark m-0"><i class="bi bi-tags-fill me-2 text-info"></i>Categorías Literarias Más Prestadas</h6>
+                <span class="badge bg-light text-muted border">Por Materia</span>
+            </div>
+            <div style="height: 280px;">
+                <canvas id="chartCategorias"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sección de Tablas de Circulación Reciente -->
+<div class="row g-4">
+    <div class="col-12 col-lg-6">
+        <div class="card-premium p-4">
+            <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                <h6 class="fw-bold text-dark m-0"><i class="bi bi-clock-history me-2 text-primary"></i>Últimos Préstamos en Circulación</h6>
+                <a href="{% url 'reporte_circulacion' %}" class="btn btn-sm btn-outline-primary">Ver Todos</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Ejemplar / Libro</th>
+                            <th>Lector</th>
+                            <th>Fecha Límite</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in prestamos_recientes %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold small">{{ p.ejemplar.libro.titulo|truncatechars:30 }}</div>
+                                <small class="text-muted">{{ p.ejemplar.codigo }}</small>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">{{ p.usuario.username }}</span></td>
+                            <td><small class="{% if p.esta_retrasado %}text-danger fw-bold{% else %}text-muted{% endif %}">{{ p.fecha_limite|date:"d/m/Y" }}</small></td>
+                            <td>
+                                {% if p.estado == 'activo' %}
+                                    <span class="badge bg-warning text-dark small">Activo</span>
+                                {% else %}
+                                    <span class="badge bg-success small">Devuelto</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-3">Sin actividad reciente</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="card-premium p-4">
+            <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                <h6 class="fw-bold text-dark m-0"><i class="bi bi-arrow-return-left me-2 text-success"></i>Últimas Devoluciones Procesadas</h6>
+                <a href="{% url 'reporte_morosidad' %}" class="btn btn-sm btn-outline-danger">Reporte Morosos</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Libro devuelto</th>
+                            <th>Lector</th>
+                            <th>Fecha Dev.</th>
+                            <th>Multa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in devoluciones_recientes %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold small">{{ d.prestamo.ejemplar.libro.titulo|truncatechars:30 }}</div>
+                                <small class="text-muted">{{ d.prestamo.ejemplar.codigo }}</small>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">{{ d.prestamo.usuario.username }}</span></td>
+                            <td><small class="text-muted">{{ d.fecha_devolucion|date:"d/m/Y" }}</small></td>
+                            <td>
+                                {% if d.dias_retraso > 0 %}
+                                    <span class="badge bg-danger">+S/ {{ d.dias_retraso|stringformat:".2f" }}</span>
+                                {% else %}
+                                    <span class="badge bg-success">A tiempo</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-3">Sin devoluciones procesadas</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts de Inicialización Chart.js -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Colores modernos e inspirados en el diseño HSL de la app
+    const primaryColor = '#4e73df';
+    const successColor = '#1cc88a';
+    const warningColor = '#f6c23e';
+    const dangerColor = '#e74a3b';
+    const infoColor = '#36b9cc';
+    const indigoColor = '#6610f2';
+
+    // 1. Gráfico Préstamos por Mes (Bar + Line)
+    const ctxMeses = document.getElementById('chartMeses').getContext('2d');
+    new Chart(ctxMeses, {
+        type: 'bar',
+        data: {
+            labels: JSON.parse('{{ chart_meses_labels|escapejs }}'),
+            datasets: [{
+                label: 'Préstamos Registrados',
+                data: JSON.parse('{{ chart_meses_data|escapejs }}'),
+                backgroundColor: 'rgba(78, 115, 223, 0.8)',
+                borderColor: primaryColor,
+                borderWidth: 1,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1 } }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    // 2. Gráfico de Estado de Ejemplares (Doughnut)
+    const ctxEstados = document.getElementById('chartEstados').getContext('2d');
+    new Chart(ctxEstados, {
+        type: 'doughnut',
+        data: {
+            labels: JSON.parse('{{ chart_estados_labels|escapejs }}'),
+            datasets: [{
+                data: JSON.parse('{{ chart_estados_data|escapejs }}'),
+                backgroundColor: [successColor, warningColor, infoColor, dangerColor],
+                hoverOffset: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+
+    // 3. Gráfico Top Libros (Horizontal Bar)
+    const ctxLibros = document.getElementById('chartLibros').getContext('2d');
+    new Chart(ctxLibros, {
+        type: 'bar',
+        data: {
+            labels: JSON.parse('{{ chart_libros_labels|escapejs }}'),
+            datasets: [{
+                label: 'Préstamos',
+                data: JSON.parse('{{ chart_libros_data|escapejs }}'),
+                backgroundColor: 'rgba(246, 194, 62, 0.85)',
+                borderColor: warningColor,
+                borderWidth: 1,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: { beginAtZero: true, ticks: { stepSize: 1 } }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    // 4. Gráfico Categorías (Polar/Doughnut)
+    const ctxCategorias = document.getElementById('chartCategorias').getContext('2d');
+    new Chart(ctxCategorias, {
+        type: 'doughnut',
+        data: {
+            labels: JSON.parse('{{ chart_cats_labels|escapejs }}'),
+            datasets: [{
+                data: JSON.parse('{{ chart_cats_data|escapejs }}'),
+                backgroundColor: [primaryColor, infoColor, successColor, warningColor, dangerColor, indigoColor],
+                hoverOffset: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'right' }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

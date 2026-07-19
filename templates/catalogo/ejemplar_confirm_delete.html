@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Dar de Baja Ejemplar | BiblioTech{% endblock %}
+{% block header_title %}Confirmar Baja de Ejemplar{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-5">
+        <div class="card-premium border-danger">
+            <div class="card-header-clean bg-danger bg-opacity-10 text-danger border-danger border-opacity-25">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-exclamation-octagon-fill fs-4"></i>
+                    <h5 class="fw-bold mb-0">Atención: Dar de Baja en Inventario</h5>
+                </div>
+            </div>
+
+            <div class="p-4 text-center">
+                <div class="mb-4 mt-2">
+                    <i class="bi bi-box-seam-fill text-danger" style="font-size: 3.5rem;"></i>
+                </div>
+                
+                <h5 class="fw-bold mb-2">¿Estás seguro de eliminar el ejemplar "{{ object.codigo }}"?</h5>
+                <p class="text-muted mb-4">
+                    Estás a punto de retirar definitivamente esta copia física del libro <strong>{{ object.libro.titulo }}</strong> de la biblioteca.
+                    <br>Esta acción eliminará el registro de inventario.
+                </p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-2 border-top pt-3">
+                        <a href="{% url 'ejemplar_list' %}" class="btn btn-light px-4 border">Cancelar</a>
+                        <button type="submit" class="btn btn-danger px-4 shadow-sm">
+                            <i class="bi bi-trash-fill"></i> Sí, Dar de Baja Ejemplar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

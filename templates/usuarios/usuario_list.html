@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}Directorio de Usuarios y Lectores | BiblioTech{% endblock %}
+{% block header_title %}Directorio General de Lectores y Personal{% endblock %}
+
+{% block content %}
+<div class="card-premium">
+    <div class="card-header-clean">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-people-fill fs-4 text-indigo"></i>
+            <div>
+                <h5 class="fw-bold mb-0">Directorio de Usuarios y Roles</h5>
+                <small class="text-muted">Administra los lectores, estudiantes y personal bibliotecario registrados</small>
+            </div>
+        </div>
+        <a href="{% url 'usuario_create' %}" class="btn btn-primary-custom">
+            <i class="bi bi-person-plus-fill"></i> Registrar Nuevo Lector
+        </a>
+    </div>
+
+    <div class="p-4 bg-light border-bottom">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-12 col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white text-muted border-end-0">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="q" value="{{ request.GET.q }}" class="form-control border-start-0" placeholder="Buscar por DNI, nombres, apellidos o usuario...">
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <select name="rol" class="form-select">
+                    <option value="">-- Todos los roles --</option>
+                    {% for key, val in roles %}
+                        <option value="{{ key }}" {% if request.GET.rol == key %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-dark px-4">Filtrar</button>
+                {% if request.GET.q or request.GET.rol %}
+                    <a href="{% url 'usuario_list' %}" class="btn btn-outline-secondary">Limpiar</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-custom">
+            <thead>
+                <tr>
+                    <th>Lector / Usuario</th>
+                    <th>DNI / Documento</th>
+                    <th>Contacto</th>
+                    <th>Rol en Sistema</th>
+                    <th>Estado</th>
+                    <th class="text-end" style="width: 140px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in usuarios %}
+                <tr>
+                    <td>
+                        <a href="{% url 'usuario_detail' user.id %}" class="fw-bold text-decoration-none text-dark hover-primary d-block">
+                            {% if user.get_full_name %}
+                                {{ user.last_name }}, {{ user.first_name }}
+                            {% else %}
+                                {{ user.username }}
+                            {% endif %}
+                        </a>
+                        <small class="text-muted"><i class="bi bi-person-badge me-1"></i>@{{ user.username }}</small>
+                    </td>
+                    <td>
+                        <span class="font-monospace fw-semibold bg-light border px-2 py-1 rounded">
+                            {% if user.perfil %}{{ user.perfil.dni }}{% else %}-{% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        {% if user.perfil and user.perfil.telefono %}
+                            <div class="small"><i class="bi bi-telephone me-1 text-muted"></i>{{ user.perfil.telefono }}</div>
+                        {% endif %}
+                        {% if user.email %}
+                            <div class="small text-muted"><i class="bi bi-envelope me-1"></i>{{ user.email }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if user.perfil %}
+                            {% if user.perfil.rol == 'bibliotecario' %}
+                                <span class="badge bg-purple-light text-dark px-3 py-1"><i class="bi bi-shield-check me-1"></i>Bibliotecario</span>
+                            {% elif user.perfil.rol == 'admin' %}
+                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-3 py-1"><i class="bi bi-star-fill me-1"></i>Administrador</span>
+                            {% else %}
+                                <span class="badge bg-indigo-light text-dark px-3 py-1"><i class="bi bi-book me-1"></i>Lector / Estudiante</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="badge bg-secondary">Estándar Django</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if user.perfil and user.perfil.bloqueado %}
+                            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-3 py-1">
+                                <i class="bi bi-lock-fill me-1"></i> Bloqueado
+                            </span>
+                        {% elif not user.is_active %}
+                            <span class="badge bg-secondary px-3 py-1">Inactivo</span>
+                        {% else %}
+                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-1">
+                                <i class="bi bi-check-circle-fill me-1"></i> Activo
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'usuario_detail' user.id %}" class="btn-action-icon me-1" title="Ver Perfil y Préstamos">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{% url 'usuario_update' user.id %}" class="btn-action-icon me-1" title="Editar Datos">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+                        <a href="{% url 'usuario_delete' user.id %}" class="btn-action-icon delete" title="Eliminar">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="bi bi-people fs-1 d-block mb-2"></i>
+                        No se encontraron lectores o usuarios registrados.{% if request.GET.q %} Intenta con otro término de búsqueda.{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="p-3 border-top d-flex justify-content-between align-items-center bg-light">
+        <small class="text-muted">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</small>
+        <nav aria-label="Paginación de usuarios">
+            <ul class="pagination pagination-sm mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Anterior</a>
+                    </li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Siguiente</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

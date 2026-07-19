@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Nuevo Préstamo | BiblioTech{% endblock %}
+{% block header_title %}Registrar Nuevo Préstamo en Circulación{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-9 col-lg-7">
+        <div class="card-premium">
+            <div class="card-header-clean">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-journal-plus fs-4 text-primary"></i>
+                    <h5 class="fw-bold mb-0">Ficha de Entrega y Préstamo Bibliográfico</h5>
+                </div>
+                <a href="{% url 'prestamo_list' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left"></i> Volver al Listado
+                </a>
+            </div>
+
+            <div class="p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.errors or form.non_field_errors %}
+                        <div class="alert alert-danger shadow-sm border-0 mb-4">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i> Por favor verifica los siguientes errores:
+                            {{ form.non_field_errors }}
+                            {% for field in form %}
+                                {% for err in field.errors %}
+                                    <div><strong>{{ field.label }}:</strong> {{ err }}</div>
+                                {% endfor %}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-4">
+                        <label for="{{ form.usuario.id_for_label }}" class="form-label fw-semibold">Lector / Usuario Solicitante <span class="text-danger">*</span></label>
+                        {{ form.usuario }}
+                        <small class="text-muted d-block mt-1">Selecciona la persona a quien se le entregará la copia física.</small>
+                        {% if form.usuario.errors %}
+                            <div class="text-danger small mt-1">{{ form.usuario.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.ejemplar.id_for_label }}" class="form-label fw-semibold">Ejemplar Físico a Prestar <span class="text-danger">*</span></label>
+                        {{ form.ejemplar }}
+                        <small class="text-muted d-block mt-1">Sólo se muestran los ejemplares que están actualmente <strong>Disponibles</strong> en el catálogo.</small>
+                        {% if form.ejemplar.errors %}
+                            <div class="text-danger small mt-1">{{ form.ejemplar.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-12 col-md-6">
+                            <label for="{{ form.fecha_prestamo.id_for_label }}" class="form-label fw-semibold">Fecha de Préstamo <span class="text-danger">*</span></label>
+                            {{ form.fecha_prestamo }}
+                            {% if form.fecha_prestamo.errors %}
+                                <div class="text-danger small mt-1">{{ form.fecha_prestamo.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="{{ form.fecha_limite.id_for_label }}" class="form-label fw-semibold">Fecha Límite de Devolución <span class="text-danger">*</span></label>
+                            {{ form.fecha_limite }}
+                            <small class="text-muted d-block mt-1">Por defecto: +7 días calendario.</small>
+                            {% if form.fecha_limite.errors %}
+                                <div class="text-danger small mt-1">{{ form.fecha_limite.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.observaciones.id_for_label }}" class="form-label fw-semibold">Observaciones Iniciales (Opcional)</label>
+                        {{ form.observaciones }}
+                        {% if form.observaciones.errors %}
+                            <div class="text-danger small mt-1">{{ form.observaciones.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 border-top pt-4 mt-4">
+                        <a href="{% url 'prestamo_list' %}" class="btn btn-light px-4 border">Cancelar</a>
+                        <button type="submit" class="btn btn-primary-custom px-5 shadow-sm">
+                            <i class="bi bi-check-lg"></i> Confirmar Préstamo
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

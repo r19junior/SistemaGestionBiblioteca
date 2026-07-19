@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Editar Ejemplar{% else %}Registrar Ejemplar{% endif %} | BiblioTech{% endblock %}
+{% block header_title %}{% if object %}Editar Ficha de Ejemplar{% else %}Registrar Copia en Inventario{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card-premium">
+            <div class="card-header-clean">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-collection-fill fs-4 text-primary"></i>
+                    <h5 class="fw-bold mb-0">{% if object %}Actualizar Datos de Copia Física{% else %}Ingresar Nueva Copia al Inventario{% endif %}</h5>
+                </div>
+                <a href="{% url 'ejemplar_list' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left"></i> Volver al Inventario
+                </a>
+            </div>
+
+            <div class="p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                        <div class="alert alert-danger shadow-sm border-0 mb-4">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i> Por favor verifica los datos ingresados en rojo.
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.libro.id_for_label }}" class="form-label fw-semibold">Libro al que pertenece <span class="text-danger">*</span></label>
+                        {{ form.libro }}
+                        <small class="text-muted d-block mt-1">Selecciona el título bibliográfico de esta copia física.</small>
+                        {% if form.libro.errors %}
+                            <div class="text-danger small mt-1">{{ form.libro.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.codigo.id_for_label }}" class="form-label fw-semibold">Código Único de Inventario <span class="text-danger">*</span></label>
+                        {{ form.codigo }}
+                        <small class="text-muted d-block mt-1">Ej. EJ-0001, LIB-2026-0045, o código del código de barras físico.</small>
+                        {% if form.codigo.errors %}
+                            <div class="text-danger small mt-1">{{ form.codigo.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.estado.id_for_label }}" class="form-label fw-semibold">Estado de Disponibilidad <span class="text-danger">*</span></label>
+                        {{ form.estado }}
+                        <small class="text-muted d-block mt-1">Indica si el ejemplar puede ser prestado actualmente en circulación.</small>
+                        {% if form.estado.errors %}
+                            <div class="text-danger small mt-1">{{ form.estado.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 border-top pt-4 mt-4">
+                        <a href="{% url 'ejemplar_list' %}" class="btn btn-light px-4 border">Cancelar</a>
+                        <button type="submit" class="btn btn-primary-custom px-4 shadow-sm">
+                            <i class="bi bi-check-lg"></i> Guardar Ejemplar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

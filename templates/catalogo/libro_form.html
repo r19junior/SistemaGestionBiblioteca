@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Editar Libro{% else %}Nuevo Libro{% endif %} | BiblioTech{% endblock %}
+{% block header_title %}{% if object %}Editar Ficha Bibliográfica{% else %}Registrar Nuevo Libro{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-9">
+        <div class="card-premium">
+            <div class="card-header-clean">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-journal-plus fs-4 text-primary"></i>
+                    <h5 class="fw-bold mb-0">{% if object %}Actualizar Datos de "{{ object.titulo }}"{% else %}Crear Nuevo Libro en el Catálogo{% endif %}</h5>
+                </div>
+                <a href="{% url 'libro_list' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left"></i> Volver al Listado
+                </a>
+            </div>
+
+            <div class="p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                        <div class="alert alert-danger shadow-sm border-0 mb-4">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i> Por favor revisa los campos señalados en rojo.
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-8">
+                            <label for="{{ form.titulo.id_for_label }}" class="form-label fw-semibold">Título del Libro <span class="text-danger">*</span></label>
+                            {{ form.titulo }}
+                            {% if form.titulo.errors %}
+                                <div class="text-danger small mt-1">{{ form.titulo.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label for="{{ form.isbn.id_for_label }}" class="form-label fw-semibold">Código ISBN</label>
+                            {{ form.isbn }}
+                            {% if form.isbn.errors %}
+                                <div class="text-danger small mt-1">{{ form.isbn.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="{{ form.editorial.id_for_label }}" class="form-label fw-semibold">Editorial</label>
+                            {{ form.editorial }}
+                            <small class="text-muted d-block mt-1">¿No aparece la editorial? <a href="{% url 'editorial_create' %}" target="_blank">Añadir nueva</a></small>
+                            {% if form.editorial.errors %}
+                                <div class="text-danger small mt-1">{{ form.editorial.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="{{ form.anio_publicacion.id_for_label }}" class="form-label fw-semibold">Año de Publicación</label>
+                            {{ form.anio_publicacion }}
+                            {% if form.anio_publicacion.errors %}
+                                <div class="text-danger small mt-1">{{ form.anio_publicacion.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="{{ form.autores.id_for_label }}" class="form-label fw-semibold">Autores</label>
+                            {{ form.autores }}
+                            <small class="text-muted d-block mt-1">Mantén presionado Ctrl (o Cmd) para seleccionar múltiples autores.</small>
+                            {% if form.autores.errors %}
+                                <div class="text-danger small mt-1">{{ form.autores.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="{{ form.categorias.id_for_label }}" class="form-label fw-semibold">Categorías / Géneros</label>
+                            {{ form.categorias }}
+                            <small class="text-muted d-block mt-1">Mantén presionado Ctrl (o Cmd) para seleccionar varias categorías.</small>
+                            {% if form.categorias.errors %}
+                                <div class="text-danger small mt-1">{{ form.categorias.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ form.descripcion.id_for_label }}" class="form-label fw-semibold">Sinopsis o Descripción</label>
+                            {{ form.descripcion }}
+                            {% if form.descripcion.errors %}
+                                <div class="text-danger small mt-1">{{ form.descripcion.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 border-top pt-4 mt-4">
+                        <a href="{% url 'libro_list' %}" class="btn btn-light px-4 border">Cancelar</a>
+                        <button type="submit" class="btn btn-primary-custom px-5 shadow-sm">
+                            <i class="bi bi-check-lg"></i> Guardar Ficha del Libro
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

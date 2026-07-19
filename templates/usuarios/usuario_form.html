@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Editar Usuario{% else %}Registrar Lector{% endif %} | BiblioTech{% endblock %}
+{% block header_title %}{% if object %}Actualizar Datos de Lector/Personal{% else %}Inscribir Nuevo Lector en la Biblioteca{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8">
+        <div class="card-premium">
+            <div class="card-header-clean">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-person-badge fs-4 text-primary"></i>
+                    <h5 class="fw-bold mb-0">{% if object %}Modificar Perfil de "{{ object.username }}"{% else %}Ficha de Inscripción de Lector/Usuario{% endif %}</h5>
+                </div>
+                <a href="{% url 'usuario_list' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left"></i> Directorio General
+                </a>
+            </div>
+
+            <div class="p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                        <div class="alert alert-danger shadow-sm border-0 mb-4">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i> Por favor verifica los datos ingresados señalados en rojo.
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        {% if not object %}
+                        <div class="col-12 col-md-6">
+                            <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">Nombre de Usuario (Login) <span class="text-danger">*</span></label>
+                            {{ form.username }}
+                            <small class="text-muted">Sin espacios, ej. 'jperez'. Por defecto, la contraseña será el DNI.</small>
+                            {% if form.username.errors %}
+                                <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <div class="col-12 col-md-6">
+                            <label for="{{ form.dni.id_for_label }}" class="form-label fw-semibold">DNI / Documento de Identidad <span class="text-danger">*</span></label>
+                            {{ form.dni }}
+                            {% if form.dni.errors %}
+                                <div class="text-danger small mt-1">{{ form.dni.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="{{ form.first_name.id_for_label }}" class="form-label fw-semibold">Nombres <span class="text-danger">*</span></label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.first_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="{{ form.last_name.id_for_label }}" class="form-label fw-semibold">Apellidos <span class="text-danger">*</span></label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.last_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold">Correo Electrónico</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="{{ form.telefono.id_for_label }}" class="form-label fw-semibold">Teléfono / Celular</label>
+                            {{ form.telefono }}
+                            {% if form.telefono.errors %}
+                                <div class="text-danger small mt-1">{{ form.telefono.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ form.direccion.id_for_label }}" class="form-label fw-semibold">Dirección de Domicilio</label>
+                            {{ form.direccion }}
+                            {% if form.direccion.errors %}
+                                <div class="text-danger small mt-1">{{ form.direccion.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="{{ form.rol.id_for_label }}" class="form-label fw-semibold">Rol del Usuario en el Sistema</label>
+                            {{ form.rol }}
+                            {% if form.rol.errors %}
+                                <div class="text-danger small mt-1">{{ form.rol.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        {% if object %}
+                        <div class="col-12 col-md-6 d-flex align-items-end mb-2">
+                            <div class="form-check form-switch fs-6">
+                                {{ form.bloqueado }}
+                                <label class="form-check-label fw-bold text-danger" for="{{ form.bloqueado.id_for_label }}">
+                                    Bloquear Usuario para Préstamos
+                                </label>
+                                <small class="text-muted d-block" style="font-size: 0.75rem;">Activa esta opción si el lector tiene sanciones pendientes o libros vencidos no devueltos.</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 border-top pt-4 mt-4">
+                        <a href="{% url 'usuario_list' %}" class="btn btn-light px-4 border">Cancelar</a>
+                        <button type="submit" class="btn btn-primary-custom px-5 shadow-sm">
+                            <i class="bi bi-check-lg"></i> Guardar Ficha del Lector
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

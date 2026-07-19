@@ -1,0 +1,350 @@
+{% extends 'base.html' %}
+
+{% block title %}Inicio | BiblioTech{% endblock %}
+{% block header_title %}Panel Principal del Sistema{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <!-- Stat 1: Autores -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div>
+                <span class="text-muted text-uppercase fw-semibold" style="font-size: 0.78rem;">Total Autores</span>
+                <h3 class="fw-bold mb-0 mt-1">{{ total_autores|default:0 }}</h3>
+            </div>
+            <div class="stat-icon-wrapper bg-indigo-light">
+                <i class="bi bi-person-lines-fill"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat 2: Editoriales -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div>
+                <span class="text-muted text-uppercase fw-semibold" style="font-size: 0.78rem;">Editoriales</span>
+                <h3 class="fw-bold mb-0 mt-1">{{ total_editoriales|default:0 }}</h3>
+            </div>
+            <div class="stat-icon-wrapper bg-cyan-light">
+                <i class="bi bi-building"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat 3: Categorías -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div>
+                <span class="text-muted text-uppercase fw-semibold" style="font-size: 0.78rem;">Categorías</span>
+                <h3 class="fw-bold mb-0 mt-1">{{ total_categorias|default:0 }}</h3>
+            </div>
+            <div class="stat-icon-wrapper bg-emerald-light">
+                <i class="bi bi-tags-fill"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat 4: Libros -->
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div>
+                <span class="text-muted text-uppercase fw-semibold" style="font-size: 0.78rem;">Libros Registrados</span>
+                <h3 class="fw-bold mb-0 mt-1">{{ total_libros|default:0 }}</h3>
+            </div>
+            <div class="stat-icon-wrapper bg-amber-light">
+                <i class="bi bi-journal-bookmark-fill"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Segunda Fila de Métricas: Circulación y Usuarios -->
+<div class="row g-4 mb-4">
+    <!-- Stat 5: Ejemplares -->
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="stat-card">
+            <div>
+                <span class="text-muted text-uppercase fw-semibold" style="font-size: 0.78rem;">Inventario Ejemplares</span>
+                <h3 class="fw-bold mb-0 mt-1">{{ total_ejemplares|default:0 }} <small class="fs-6 text-muted fw-normal">copias</small></h3>
+            </div>
+            <div class="stat-icon-wrapper bg-indigo-light">
+                <i class="bi bi-collection-fill"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat 6: Préstamos Activos -->
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="stat-card">
+            <div>
+                <span class="text-muted text-uppercase fw-semibold" style="font-size: 0.78rem;">Préstamos Activos</span>
+                <h3 class="fw-bold mb-0 mt-1 text-primary">{{ total_prestamos_activos|default:0 }} <small class="fs-6 text-muted fw-normal">en curso</small></h3>
+            </div>
+            <div class="stat-icon-wrapper bg-cyan-light">
+                <i class="bi bi-arrow-left-right"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat 7: Multas / Lectores -->
+    <div class="col-12 col-sm-12 col-xl-4">
+        <div class="stat-card">
+            <div>
+                <span class="text-muted text-uppercase fw-semibold" style="font-size: 0.78rem;">Usuarios Registrados / Multas</span>
+                <h3 class="fw-bold mb-0 mt-1">{{ total_usuarios|default:0 }} <small class="fs-6 text-muted fw-normal">lectores</small> | <span class="text-danger">{{ total_multas_pendientes|default:0 }} multas</span></h3>
+            </div>
+            <div class="stat-icon-wrapper bg-emerald-light">
+                <i class="bi bi-people-fill"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions & Overview -->
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <div class="card-premium h-100">
+            <div class="card-header-clean">
+                <h5 class="fw-bold"><i class="bi bi-lightning-charge-fill text-primary me-2"></i>Accesos Rápidos al Catálogo</h5>
+                <span class="badge bg-primary rounded-pill">Módulo Catálogo</span>
+            </div>
+            <div class="p-4">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="p-3 border rounded-3 bg-light text-center h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="bg-indigo-light rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-person-lines-fill fs-4"></i>
+                                </div>
+                                <h6 class="fw-bold mb-1">Gestión de Autores</h6>
+                                <p class="text-muted small mb-3">Registra y administra los escritores y colaboradores del catálogo.</p>
+                            </div>
+                            <div>
+                                <a href="{% url 'autor_create' %}" class="btn btn-primary-custom btn-sm w-100 mb-2">
+                                    <i class="bi bi-plus-lg"></i> Nuevo Autor
+                                </a>
+                                <a href="{% url 'autor_list' %}" class="btn btn-outline-secondary btn-sm w-100">
+                                    Ver Listado
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="p-3 border rounded-3 bg-light text-center h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="bg-cyan-light rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-building fs-4"></i>
+                                </div>
+                                <h6 class="fw-bold mb-1">Gestión de Editoriales</h6>
+                                <p class="text-muted small mb-3">Administra las casas editoriales y países de publicación.</p>
+                            </div>
+                            <div>
+                                <a href="{% url 'editorial_create' %}" class="btn btn-primary-custom btn-sm w-100 mb-2">
+                                    <i class="bi bi-plus-lg"></i> Nueva Editorial
+                                </a>
+                                <a href="{% url 'editorial_list' %}" class="btn btn-outline-secondary btn-sm w-100">
+                                    Ver Listado
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="p-3 border rounded-3 bg-light text-center h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="bg-emerald-light rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-tags-fill fs-4"></i>
+                                </div>
+                                <h6 class="fw-bold mb-1">Gestión de Categorías</h6>
+                                <p class="text-muted small mb-3">Organiza los libros por géneros literarios o materias.</p>
+                            </div>
+                            <div>
+                                <a href="{% url 'categoria_create' %}" class="btn btn-primary-custom btn-sm w-100 mb-2">
+                                    <i class="bi bi-plus-lg"></i> Nueva Categoría
+                                </a>
+                                <a href="{% url 'categoria_list' %}" class="btn btn-outline-secondary btn-sm w-100">
+                                    Ver Listado
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-6">
+                        <div class="p-3 border rounded-3 bg-light text-center h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="bg-amber-light rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-journal-bookmark-fill fs-4"></i>
+                                </div>
+                                <h6 class="fw-bold mb-1">Gestión de Libros</h6>
+                                <p class="text-muted small mb-3">Catálogo principal de títulos, ISBN y sinopsis literarias.</p>
+                            </div>
+                            <div>
+                                <a href="{% url 'libro_create' %}" class="btn btn-primary-custom btn-sm w-100 mb-2">
+                                    <i class="bi bi-plus-lg"></i> Nuevo Libro
+                                </a>
+                                <a href="{% url 'libro_list' %}" class="btn btn-outline-secondary btn-sm w-100">
+                                    Ver Listado de Libros
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-6">
+                        <div class="p-3 border rounded-3 bg-light text-center h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="bg-indigo-light rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-collection-fill fs-4"></i>
+                                </div>
+                                <h6 class="fw-bold mb-1">Inventario de Ejemplares</h6>
+                                <p class="text-muted small mb-3">Control de copias físicas y estados de disponibilidad o préstamo.</p>
+                            </div>
+                            <div>
+                                <a href="{% url 'ejemplar_create' %}" class="btn btn-primary-custom btn-sm w-100 mb-2">
+                                    <i class="bi bi-plus-lg"></i> Registrar Ejemplar
+                                </a>
+                                <a href="{% url 'ejemplar_list' %}" class="btn btn-outline-secondary btn-sm w-100">
+                                    Ver Inventario
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-6">
+                        <div class="p-3 border rounded-3 bg-light text-center h-100 d-flex flex-column justify-content-between">
+                            <div>
+                    <div class="col-12 col-md-6 col-xl-6">
+                        <div class="p-3 border rounded-3 bg-light text-center h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="bg-cyan-light rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-arrow-left-right fs-4"></i>
+                                </div>
+                                <h6 class="fw-bold mb-1">Préstamos y Circulación</h6>
+                                <p class="text-muted small mb-3">Entrega de copias, control de plazos y recepción de devoluciones.</p>
+                            </div>
+                            <div>
+                                {% if user.is_superuser or not user.perfil or user.perfil.rol != 'lector' %}
+                                <a href="{% url 'prestamo_create' %}" class="btn btn-primary-custom btn-sm w-100 mb-2">
+                                    <i class="bi bi-plus-lg"></i> Nuevo Préstamo
+                                </a>
+                                {% endif %}
+                                <a href="{% url 'prestamo_list' %}" class="btn btn-outline-secondary btn-sm w-100">
+                                    Ver Circulación
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-6">
+                        <div class="p-3 border rounded-3 bg-light text-center h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="bg-emerald-light rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-people-fill fs-4"></i>
+                                </div>
+                                <h6 class="fw-bold mb-1">Lectores y Multas</h6>
+                                <p class="text-muted small mb-3">Inscripción de perfiles, bloqueo por mora y cobro de penalizaciones.</p>
+                            </div>
+                            <div>
+                                {% if user.is_superuser or not user.perfil or user.perfil.rol != 'lector' %}
+                                <a href="{% url 'usuario_create' %}" class="btn btn-primary-custom btn-sm w-100 mb-2">
+                                    <i class="bi bi-person-plus"></i> Inscribir Lector
+                                </a>
+                                {% endif %}
+                                <a href="{% url 'multa_list' %}" class="btn btn-outline-secondary btn-sm w-100">
+                                    Control de Multas
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-6">
+                        <div class="p-3 border rounded-3 bg-light text-center h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="bg-indigo-light rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-bar-chart-line-fill fs-4 text-info"></i>
+                                </div>
+                                <h6 class="fw-bold mb-1">Dashboard Gráfico (Chart.js)</h6>
+                                <p class="text-muted small mb-3">Estadísticas interactivas de circulación por mes, obras y categorías.</p>
+                            </div>
+                            <div>
+                                <a href="{% url 'reportes_dashboard' %}" class="btn btn-primary-custom btn-sm w-100 mb-2">
+                                    <i class="bi bi-graph-up"></i> Abrir Gráficas
+                                </a>
+                                <a href="{% url 'reporte_circulacion' %}" class="btn btn-outline-secondary btn-sm w-100">
+                                    Auditar Circulación
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-xl-6">
+                        <div class="p-3 border rounded-3 bg-light text-center h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="bg-amber-light rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-search fs-4 text-warning"></i>
+                                </div>
+                                <h6 class="fw-bold mb-1">Buscador Multi-criterio</h6>
+                                <p class="text-muted small mb-3">Consulta instantánea de libros, códigos, lectores y filtros rápidos.</p>
+                            </div>
+                            <div>
+                                <a href="{% url 'busqueda_global' %}" class="btn btn-primary-custom btn-sm w-100 mb-2">
+                                    <i class="bi bi-search"></i> Consultar Ahora
+                                </a>
+                                <a href="{% url 'busqueda_global' %}?filtro=morosos" class="btn btn-outline-danger btn-sm w-100">
+                                    Ver Morosos
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="card-premium h-100">
+            <div class="card-header-clean">
+                <h5 class="fw-bold"><i class="bi bi-info-circle-fill text-info me-2"></i>Estado del Proyecto</h5>
+            </div>
+            <div class="p-4">
+                <p class="text-muted small">
+                    El sistema ha superado con éxito la construcción transaccional y visual. Módulos operativos en el <strong>Sistema Completo</strong>:
+                </p>
+                <ul class="list-unstyled mb-4">
+                    <li class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <span>Catálogo Bibliográfico e Inventario Físico</span>
+                    </li>
+                    <li class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <span>Directorio de Usuarios, Lectores y Roles</span>
+                    </li>
+                    <li class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <span>Circulación y Cobro de Multas en 1-Clic</span>
+                    </li>
+                    <li class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <span>Dashboard Estadístico y Gráficos (Chart.js)</span>
+                    </li>
+                    <li class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <span>Buscador Multi-criterio y Reportes Filtrables</span>
+                    </li>
+                    <li class="d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <span>Control de Acceso y Permisos por Rol</span>
+                    </li>
+                </ul>
+                <div class="p-3 bg-indigo-light rounded-3 d-flex align-items-center gap-3">
+                    <i class="bi bi-shield-check fs-2 text-primary"></i>
+                    <div>
+                        <div class="fw-bold small text-primary">Arquitectura Django 5.2 + Chart.js</div>
+                        <div class="text-muted" style="font-size: 0.78rem;">Fase 3 al 100% (Pasos 12 al 14)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

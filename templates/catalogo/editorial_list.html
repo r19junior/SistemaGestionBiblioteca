@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Editoriales | BiblioTech{% endblock %}
+{% block header_title %}Catálogo de Editoriales{% endblock %}
+
+{% block content %}
+<div class="card-premium">
+    <div class="card-header-clean">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-building fs-4 text-secondary"></i>
+            <div>
+                <h5 class="fw-bold mb-0">Listado de Editoriales</h5>
+                <small class="text-muted">Administra las casas editoriales de publicación</small>
+            </div>
+        </div>
+        <a href="{% url 'editorial_create' %}" class="btn btn-primary-custom">
+            <i class="bi bi-plus-lg"></i> Nueva Editorial
+        </a>
+    </div>
+
+    <div class="p-4 bg-light border-bottom">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-white text-muted border-end-0">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="q" value="{{ request.GET.q }}" class="form-control border-start-0" placeholder="Buscar por nombre o país...">
+                </div>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-dark px-4">Buscar</button>
+                {% if request.GET.q %}
+                    <a href="{% url 'editorial_list' %}" class="btn btn-outline-secondary">Limpiar</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-custom">
+            <thead>
+                <tr>
+                    <th style="width: 80px;">ID</th>
+                    <th>Nombre de la Editorial</th>
+                    <th>País</th>
+                    <th>Libros Registrados</th>
+                    <th class="text-end" style="width: 140px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for editorial in editoriales %}
+                <tr>
+                    <td class="text-muted fw-semibold">#{{ editorial.id }}</td>
+                    <td class="fw-bold">{{ editorial.nombre }}</td>
+                    <td>
+                        {% if editorial.pais %}
+                            <span class="badge bg-light text-dark border px-2 py-1"><i class="bi bi-globe me-1"></i>{{ editorial.pais }}</span>
+                        {% else %}
+                            <span class="text-muted small">No especificado</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge bg-cyan-light rounded-pill px-3 py-1">
+                            <i class="bi bi-journal-text me-1"></i> {{ editorial.libros.count }} libros
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'editorial_update' editorial.id %}" class="btn-action-icon me-1" title="Editar">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+                        <a href="{% url 'editorial_delete' editorial.id %}" class="btn-action-icon delete" title="Eliminar">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-5 text-muted">
+                        <i class="bi bi-building-slash fs-1 d-block mb-2"></i>
+                        No se encontraron editoriales registradas.{% if request.GET.q %} Intenta con otro término de búsqueda.{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="p-3 border-top d-flex justify-content-between align-items-center bg-light">
+        <small class="text-muted">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</small>
+        <nav aria-label="Paginación de editoriales">
+            <ul class="pagination pagination-sm mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Anterior</a>
+                    </li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Siguiente</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

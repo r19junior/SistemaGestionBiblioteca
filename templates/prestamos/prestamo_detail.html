@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}Préstamo #{{ prestamo.id }} | BiblioTech{% endblock %}
+{% block header_title %}Ficha Detallada de Préstamo y Devolución{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Información de Préstamo -->
+    <div class="col-12 col-lg-6">
+        <div class="card-premium h-100">
+            <div class="card-header-clean">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-file-earmark-text fs-4 text-primary"></i>
+                    <h5 class="fw-bold mb-0">Detalles de la Operación #{{ prestamo.id }}</h5>
+                </div>
+                <div>
+                    {% if prestamo.estado == 'activo' %}
+                        {% if prestamo.esta_retrasado %}
+                            <span class="badge bg-danger px-3 py-1"><i class="bi bi-exclamation-triangle-fill me-1"></i>VENCIDO</span>
+                        {% else %}
+                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-1">
+                                <i class="bi bi-clock me-1"></i>EN CURSO
+                            </span>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge bg-secondary px-3 py-1">{{ prestamo.get_estado_display }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="p-4">
+                <div class="mb-4">
+                    <h6 class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem;">Obra y Ejemplar</h6>
+                    <h4 class="fw-bold text-dark mb-1">
+                        <a href="{% url 'libro_detail' prestamo.ejemplar.libro.id %}" class="text-decoration-none text-dark hover-primary">
+                            {{ prestamo.ejemplar.libro.titulo }}
+                        </a>
+                    </h4>
+                    <span class="font-monospace bg-light border px-2 py-1 rounded small text-dark d-inline-block mt-1">
+                        <i class="bi bi-qr-code me-1"></i>Código Físico: <strong>{{ prestamo.ejemplar.codigo }}</strong>
+                    </span>
+                </div>
+
+                <div class="mb-4">
+                    <h6 class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem;">Lector Responsable</h6>
+                    <div class="d-flex align-items-center gap-2 mt-1">
+                        <i class="bi bi-person-circle fs-3 text-secondary"></i>
+                        <div>
+                            <a href="{% url 'usuario_detail' prestamo.usuario.id %}" class="fw-bold text-decoration-none text-dark d-block">
+                                {{ prestamo.usuario.get_full_name|default:prestamo.usuario.username }}
+                            </a>
+                            <small class="text-muted">@{{ prestamo.usuario.username }} | DNI: {% if hasattr(prestamo.usuario, 'perfil') %}{{ prestamo.usuario.perfil.dni }}{% else %}-{% endif %}</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4 border-top border-bottom py-3">
+                    <div class="col-6">
+                        <small class="text-muted d-block">Fecha de Préstamo:</small>
+                        <strong class="text-dark">{{ prestamo.fecha_prestamo|date:"d de F, Y" }}</strong>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted d-block">Fecha Límite:</small>
+                        <strong class="{% if prestamo.esta_retrasado %}text-danger{% else %}text-dark{% endif %}">
+                            {{ prestamo.fecha_limite|date:"d de F, Y" }}
+                        </strong>
+                    </div>
+                </div>
+
+                {% if prestamo.observaciones %}
+                <div class="mb-2">
+                    <h6 class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem;">Observaciones de Entrega</h6>
+                    <p class="text-muted small mb-0 lh-base bg-light p-3 rounded border">{{ prestamo.observaciones }}</p>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="p-3 bg-light border-top text-end mt-auto">
+                <a href="{% url 'prestamo_list' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left"></i> Volver a Préstamos
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel de Devolución y/o Multas -->
+    <div class="col-12 col-lg-6">
+        {% if prestamo.estado == 'activo' %}
+            <div class="card-premium h-100 border-primary">
+                <div class="card-header-clean bg-primary bg-opacity-10 text-primary border-primary border-opacity-25">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-box-arrow-in-down-left fs-4"></i>
+                        <h5 class="fw-bold mb-0">Registrar Devolución en Inventario</h5>
+                    </div>
+                </div>
+
+                <div class="p-4">
+                    <form action="{% url 'devolucion_create' prestamo.id %}" method="post">
+                        {% csrf_token %}
+                        <p class="text-muted small mb-4">
+                            Al registrar la entrega, el sistema calculará automáticamente si la fecha supera la fecha límite del <strong>{{ prestamo.fecha_limite|date:"d/m/Y" }}</strong> para generar la multa correspondiente según la tarifa diaria (S/ 1.00 por día de retraso).
+                        </p>
+
+                        <div class="mb-3">
+                            <label for="id_fecha_devolucion" class="form-label fw-semibold">Fecha de Devolución Real <span class="text-danger">*</span></label>
+                            {{ devolucion_form.fecha_devolucion }}
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="id_observaciones" class="form-label fw-semibold">Estado de Recepción / Notas</label>
+                            {{ devolucion_form.observaciones }}
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary-custom py-2 shadow-sm fs-6">
+                                <i class="bi bi-check2-circle me-1"></i> Confirmar Recepción y Devolver Ejemplar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        {% elif devolucion %}
+            <div class="card-premium mb-4 border-success">
+                <div class="card-header-clean bg-success bg-opacity-10 text-success border-success border-opacity-25">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill fs-4"></i>
+                        <h5 class="fw-bold mb-0">Devolución Completada</h5>
+                    </div>
+                    <small class="text-success fw-bold">ID Devolución: #{{ devolucion.id }}</small>
+                </div>
+
+                <div class="p-4">
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <small class="text-muted d-block">Fecha Devolución:</small>
+                            <strong class="text-dark">{{ devolucion.fecha_devolucion|date:"d de F, Y" }}</strong>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">Días de Retraso:</small>
+                            <strong class="{% if devolucion.dias_retraso > 0 %}text-danger{% else %}text-success{% endif %}">
+                                {{ devolucion.dias_retraso }} día(s)
+                            </strong>
+                        </div>
+                    </div>
+                    {% if devolucion.observaciones %}
+                        <small class="text-muted d-block">Notas de recepción:</small>
+                        <p class="small bg-light p-2 rounded mb-0">{{ devolucion.observaciones }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if multa %}
+            <div class="card-premium border-warning">
+                <div class="card-header-clean bg-warning bg-opacity-10 text-dark border-warning border-opacity-25">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-cash-coin fs-4 text-warning"></i>
+                        <h5 class="fw-bold mb-0">Multa por Retraso Generada</h5>
+                    </div>
+                    {% if multa.pagada %}
+                        <span class="badge bg-success px-3 py-1">PAGADA</span>
+                    {% else %}
+                        <span class="badge bg-danger px-3 py-1">PENDIENTE DE PAGO</span>
+                    {% endif %}
+                </div>
+
+                <div class="p-4 text-center">
+                    <div class="fs-2 fw-bold text-dark mb-1">S/ {{ multa.monto_total }}</div>
+                    <p class="text-muted small mb-3">Cálculo: {{ devolucion.dias_retraso }} días × S/ {{ multa.monto_diario }}/día</p>
+
+                    {% if not multa.pagada %}
+                        <form action="{% url 'pagar_multa' multa.id %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success px-4 py-2 shadow-sm w-100">
+                                <i class="bi bi-check-lg me-1"></i> Registrar Pago de Multa (S/ {{ multa.monto_total }})
+                            </button>
+                        </form>
+                    {% else %}
+                        <div class="text-success small fw-semibold">
+                            <i class="bi bi-calendar-check me-1"></i> Pagada el {{ multa.fecha_pago|date:"d/m/Y" }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

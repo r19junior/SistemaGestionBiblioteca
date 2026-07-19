@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Editar Editorial{% else %}Nueva Editorial{% endif %} | BiblioTech{% endblock %}
+{% block header_title %}{% if object %}Editar Editorial{% else %}Nueva Editorial{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card-premium">
+            <div class="card-header-clean">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-building-add fs-4 text-primary"></i>
+                    <h5 class="fw-bold mb-0">{% if object %}Actualizar Editorial{% else %}Registrar Nueva Editorial{% endif %}</h5>
+                </div>
+                <a href="{% url 'editorial_list' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left"></i> Volver
+                </a>
+            </div>
+
+            <div class="p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                        <div class="alert alert-danger shadow-sm border-0 mb-4">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i> Por favor corrige los errores del formulario.
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.nombre.id_for_label }}" class="form-label fw-semibold">Nombre de la Editorial <span class="text-danger">*</span></label>
+                        {{ form.nombre }}
+                        {% if form.nombre.errors %}
+                            <div class="text-danger small mt-1">{{ form.nombre.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.pais.id_for_label }}" class="form-label fw-semibold">País</label>
+                        {{ form.pais }}
+                        {% if form.pais.errors %}
+                            <div class="text-danger small mt-1">{{ form.pais.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                        <a href="{% url 'editorial_list' %}" class="btn btn-light px-4 border">Cancelar</a>
+                        <button type="submit" class="btn btn-primary-custom px-4">
+                            <i class="bi bi-check-lg"></i> Guardar Editorial
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

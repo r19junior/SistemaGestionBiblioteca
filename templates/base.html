@@ -1,0 +1,195 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BiblioTech | Sistema de Biblioteca{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand-icon">
+                    <i class="bi bi-book-half"></i>
+                </div>
+                <h4>BiblioTech</h4>
+            </div>
+            
+            <div class="sidebar-menu">
+                <a href="{% url 'inicio' %}" class="sidebar-link {% if request.resolver_match.url_name == 'inicio' %}active{% endif %}">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    <span>Inicio / Panel</span>
+                </a>
+                <a href="{% url 'reportes_dashboard' %}" class="sidebar-link {% if 'dashboard' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-bar-chart-line-fill text-info"></i>
+                    <span>Dashboard Gráficos</span>
+                </a>
+                <a href="{% url 'busqueda_global' %}" class="sidebar-link {% if 'busqueda' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-search text-warning"></i>
+                    <span>Búsqueda Global</span>
+                </a>
+
+                <div class="menu-section-title">Catálogo</div>
+                <a href="{% url 'libro_list' %}" class="sidebar-link {% if 'libro' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-journal-bookmark-fill"></i>
+                    <span>Libros</span>
+                </a>
+                <a href="{% url 'autor_list' %}" class="sidebar-link {% if 'autor' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-person-lines-fill"></i>
+                    <span>Autores</span>
+                </a>
+                <a href="{% url 'editorial_list' %}" class="sidebar-link {% if 'editorial' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-building"></i>
+                    <span>Editoriales</span>
+                </a>
+                <a href="{% url 'categoria_list' %}" class="sidebar-link {% if 'categoria' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-tags-fill"></i>
+                    <span>Categorías</span>
+                </a>
+                <a href="{% url 'ejemplar_list' %}" class="sidebar-link {% if 'ejemplar' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-collection-fill"></i>
+                    <span>Ejemplares</span>
+                </a>
+
+                {% if user.is_superuser or not user.perfil or user.perfil.rol != 'lector' %}
+                <div class="menu-section-title">Circulación</div>
+                <a href="{% url 'prestamo_list' %}" class="sidebar-link {% if 'prestamo' in request.resolver_match.url_name and 'multa' not in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-arrow-left-right"></i>
+                    <span>Préstamos</span>
+                </a>
+                <a href="{% url 'prestamo_list' %}?estado=activo" class="sidebar-link">
+                    <i class="bi bi-arrow-return-left"></i>
+                    <span>Devoluciones</span>
+                </a>
+                <a href="{% url 'multa_list' %}" class="sidebar-link {% if 'multa' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-cash-coin"></i>
+                    <span>Multas</span>
+                </a>
+
+                <div class="menu-section-title">Reportes</div>
+                <a href="{% url 'reporte_circulacion' %}" class="sidebar-link {% if 'circulacion' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-file-earmark-bar-graph"></i>
+                    <span>Reporte Circulación</span>
+                </a>
+                <a href="{% url 'reporte_morosidad' %}" class="sidebar-link {% if 'morosidad' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-exclamation-octagon-fill text-danger"></i>
+                    <span>Reporte Morosidad</span>
+                </a>
+                <a href="{% url 'reporte_inventario' %}" class="sidebar-link {% if 'inventario' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-box-seam"></i>
+                    <span>Estado Inventario</span>
+                </a>
+
+                <div class="menu-section-title">Administración</div>
+                <a href="{% url 'usuario_list' %}" class="sidebar-link {% if 'usuario' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-people-fill"></i>
+                    <span>Directorio de Usuarios</span>
+                </a>
+                <a href="/admin/" class="sidebar-link" target="_blank">
+                    <i class="bi bi-gear-fill"></i>
+                    <span>Django Admin</span>
+                </a>
+                {% elif user.is_authenticated %}
+                <div class="menu-section-title">Mi Cuenta</div>
+                <a href="{% url 'usuario_detail' user.id %}" class="sidebar-link {% if 'usuario_detail' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-person-circle"></i>
+                    <span>Mi Perfil & Préstamos</span>
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="sidebar-footer d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="user-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold text-white fs-6">{% if user.is_authenticated %}{{ user.get_full_name|default:user.username }}{% else %}Invitado / Admin{% endif %}</div>
+                        <div class="text-secondary" style="font-size: 0.75rem;">
+                            {% if user.is_superuser %}Superusuario{% elif user.perfil %}{{ user.perfil.get_rol_display }}{% else %}Estándar{% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'usuario_detail' user.id %}" class="text-secondary hover-white p-1" title="Ver Mi Perfil">
+                        <i class="bi bi-person-badge fs-5"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <main class="main-wrapper">
+            <!-- Top Navbar -->
+            <header class="top-navbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn btn-light d-lg-none border-0 shadow-sm" id="toggleSidebar">
+                        <i class="bi bi-list fs-4"></i>
+                    </button>
+                    <h5 class="m-0 text-muted fw-normal d-none d-md-block">
+                        {% block header_title %}Panel de Control{% endblock %}
+                    </h5>
+                </div>
+
+                <div class="navbar-user-info">
+                    <form action="{% url 'busqueda_global' %}" method="get" class="d-none d-sm-block">
+                        <div class="input-group" style="width: 280px;">
+                            <span class="input-group-text bg-light border-end-0 text-muted">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text" name="q" value="{{ request.GET.q }}" class="form-control bg-light border-start-0" placeholder="Buscar libro, DNI, código...">
+                        </div>
+                    </form>
+                    <span class="badge bg-indigo-light p-2 px-3 fw-semibold rounded-pill d-flex align-items-center gap-2">
+                        <span class="spinner-grow spinner-grow-sm text-primary" role="status"></span>
+                        Sistema Activo
+                    </span>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content fade-in">
+                <!-- Django Messages Alerts -->
+                {% if messages %}
+                    <div class="mb-4">
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm border-0 d-flex align-items-center gap-2" role="alert">
+                                {% if message.tags == 'success' %}
+                                    <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                                {% elif message.tags == 'error' %}
+                                    <i class="bi bi-exclamation-triangle-fill text-danger fs-5"></i>
+                                {% else %}
+                                    <i class="bi bi-info-circle-fill text-info fs-5"></i>
+                                {% endif %}
+                                <div>{{ message }}</div>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% block content %}
+                {% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('toggleSidebar')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('show');
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+
+{% block title %}Búsqueda y Filtros Avanzados | BiblioTech{% endblock %}
+{% block header_title %}Centro de Consulta Multi-criterio y Filtros Rápidos{% endblock %}
+
+{% block content %}
+<div class="card-premium mb-4 p-4">
+    <div class="text-center max-w-700 mx-auto py-3">
+        <h4 class="fw-bold text-dark mb-2"><i class="bi bi-search text-primary me-2"></i>Buscador Central del Sistema</h4>
+        <p class="text-muted small mb-4">Busca simultáneamente por Título, ISBN, Autor, Categoría, Código de Ejemplar, Nombre de Usuario o DNI.</p>
+
+        <form method="get" class="row g-2 justify-content-center">
+            <div class="col-12 col-md-9">
+                <div class="input-group input-group-lg shadow-sm">
+                    <span class="input-group-text bg-white border-end-0 text-primary">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="q" value="{{ q }}" class="form-control border-start-0 fs-6" placeholder="Escribe aquí tu búsqueda (ej: 'Clean Code', '978-013', '47891234', 'LIB-001')..." autofocus>
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold">Consultar</button>
+                </div>
+            </div>
+            {% if q or filtro %}
+            <div class="col-auto">
+                <a href="{% url 'busqueda_global' %}" class="btn btn-lg btn-outline-secondary">Limpiar</a>
+            </div>
+            {% endif %}
+        </form>
+
+        <!-- Accesos Rápidos a Filtros Clave (Paso 13) -->
+        <div class="mt-4 pt-3 border-top d-flex flex-wrap align-items-center justify-content-center gap-2">
+            <span class="text-muted small fw-bold me-1">Filtros rápidos de circulación:</span>
+            <a href="?filtro=disponibles" class="btn btn-sm {% if filtro == 'disponibles' %}btn-success{% else %}btn-outline-success{% endif %} rounded-pill px-3">
+                <i class="bi bi-check-circle me-1"></i> Libros Disponibles
+            </a>
+            <a href="?filtro=prestados" class="btn btn-sm {% if filtro == 'prestados' %}btn-warning{% else %}btn-outline-warning{% endif %} rounded-pill px-3">
+                <i class="bi bi-person-check me-1"></i> Ejemplares Prestados
+            </a>
+            <a href="?filtro=activos" class="btn btn-sm {% if filtro == 'activos' %}btn-primary{% else %}btn-outline-primary{% endif %} rounded-pill px-3">
+                <i class="bi bi-arrow-left-right me-1"></i> Préstamos Activos
+            </a>
+            <a href="?filtro=vencidos" class="btn btn-sm {% if filtro == 'vencidos' %}btn-danger{% else %}btn-outline-danger{% endif %} rounded-pill px-3">
+                <i class="bi bi-exclamation-triangle me-1"></i> Préstamos Vencidos
+            </a>
+            <a href="?filtro=morosos" class="btn btn-sm {% if filtro == 'morosos' %}btn-info{% else %}btn-outline-info{% endif %} rounded-pill px-3">
+                <i class="bi bi-cash-stack me-1"></i> Multas Pendientes
+            </a>
+            <a href="?filtro=bloqueados" class="btn btn-sm {% if filtro == 'bloqueados' %}btn-dark{% else %}btn-outline-dark{% endif %} rounded-pill px-3">
+                <i class="bi bi-person-x me-1"></i> Lectores Bloqueados
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Resultados de Filtro Rápido -->
+{% if filtro %}
+<div class="card-premium p-4 mb-4">
+    <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+        <h5 class="fw-bold m-0">
+            {% if filtro == 'disponibles' %}<i class="bi bi-journal-check text-success me-2"></i>Libros con Ejemplares Disponibles
+            {% elif filtro == 'prestados' %}<i class="bi bi-journal-arrow-up text-warning me-2"></i>Ejemplares Actualmente en Préstamo
+            {% elif filtro == 'activos' %}<i class="bi bi-arrow-left-right text-primary me-2"></i>Préstamos en Curso
+            {% elif filtro == 'vencidos' %}<i class="bi bi-exclamation-octagon text-danger me-2"></i>Préstamos Vencidos
+            {% elif filtro == 'morosos' %}<i class="bi bi-cash-coin text-info me-2"></i>Multas Pendientes de Cobro
+            {% elif filtro == 'bloqueados' %}<i class="bi bi-person-x text-dark me-2"></i>Lectores Sancionados / Bloqueados
+            {% endif %}
+        </h5>
+        <span class="badge bg-light text-dark border">Filtro aplicado: {{ filtro|upper }}</span>
+    </div>
+
+    <div class="table-responsive">
+        {% if filtro == 'disponibles' %}
+            <table class="table table-custom align-middle">
+                <thead><tr><th>Título</th><th>ISBN</th><th>Editorial</th><th>Disponibles</th><th class="text-end">Ficha</th></tr></thead>
+                <tbody>
+                    {% for l in libros_filtro %}
+                    <tr>
+                        <td class="fw-bold">{{ l.titulo }}</td><td>{{ l.isbn|default:"N/A" }}</td><td>{{ l.editorial.nombre|default:"N/A" }}</td>
+                        <td><span class="badge bg-success">{{ l.ejemplares.count }} copias</span></td>
+                        <td class="text-end"><a href="{% url 'libro_detail' l.id %}" class="btn btn-sm btn-outline-primary">Ver Detalle</a></td>
+                    </tr>
+                    {% empty %}<tr><td colspan="5" class="text-center py-4 text-muted">No se encontraron libros con disponibilidad.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        {% elif filtro == 'prestados' %}
+            <table class="table table-custom align-middle">
+                <thead><tr><th>Código Ejemplar</th><th>Libro</th><th>Estado</th><th class="text-end">Ficha</th></tr></thead>
+                <tbody>
+                    {% for e in ejemplares_filtro %}
+                    <tr>
+                        <td class="fw-bold">{{ e.codigo }}</td><td>{{ e.libro.titulo }}</td>
+                        <td><span class="badge bg-warning text-dark">Prestado</span></td>
+                        <td class="text-end"><a href="{% url 'libro_detail' e.libro.id %}" class="btn btn-sm btn-outline-primary">Ver Ficha</a></td>
+                    </tr>
+                    {% empty %}<tr><td colspan="4" class="text-center py-4 text-muted">No hay ejemplares prestados actualmente.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        {% elif filtro == 'activos' or filtro == 'vencidos' %}
+            <table class="table table-custom align-middle">
+                <thead><tr><th>#ID</th><th>Libro</th><th>Lector</th><th>Fecha Límite</th><th class="text-end">Acción</th></tr></thead>
+                <tbody>
+                    {% for p in prestamos_filtro %}
+                    <tr>
+                        <td class="fw-bold">#{{ p.id }}</td><td>{{ p.ejemplar.libro.titulo }} ({{ p.ejemplar.codigo }})</td>
+                        <td>{{ p.usuario.get_full_name|default:p.usuario.username }}</td>
+                        <td><span class="{% if p.esta_retrasado %}text-danger fw-bold{% else %}text-dark{% endif %}">{{ p.fecha_limite|date:"d/m/Y" }}</span></td>
+                        <td class="text-end"><a href="{% url 'prestamo_detail' p.id %}" class="btn btn-sm btn-primary">Ver Préstamo</a></td>
+                    </tr>
+                    {% empty %}<tr><td colspan="5" class="text-center py-4 text-muted">No hay préstamos para este criterio.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        {% elif filtro == 'morosos' %}
+            <table class="table table-custom align-middle">
+                <thead><tr><th>Lector</th><th>Libro Devuelto</th><th>Retraso</th><th>Total Multa</th><th class="text-end">Acción</th></tr></thead>
+                <tbody>
+                    {% for m in multas_filtro %}
+                    <tr>
+                        <td class="fw-bold">{{ m.devolucion.prestamo.usuario.username }}</td><td>{{ m.devolucion.prestamo.ejemplar.libro.titulo }}</td>
+                        <td><span class="badge bg-danger">{{ m.devolucion.dias_retraso }} días</span></td>
+                        <td class="fw-bold text-danger">S/ {{ m.monto_total|stringformat:".2f" }}</td>
+                        <td class="text-end"><a href="{% url 'multa_list' %}" class="btn btn-sm btn-success">Ir a Cobros</a></td>
+                    </tr>
+                    {% empty %}<tr><td colspan="5" class="text-center py-4 text-muted">No hay multas pendientes.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        {% elif filtro == 'bloqueados' %}
+            <table class="table table-custom align-middle">
+                <thead><tr><th>Lector</th><th>DNI</th><th>Teléfono</th><th class="text-end">Expediente</th></tr></thead>
+                <tbody>
+                    {% for b in usuarios_filtro %}
+                    <tr>
+                        <td class="fw-bold">{{ b.user.get_full_name|default:b.user.username }}</td><td>{{ b.dni }}</td><td>{{ b.telefono|default:"N/A" }}</td>
+                        <td class="text-end"><a href="{% url 'usuario_detail' b.user.id %}" class="btn btn-sm btn-outline-primary">Ver Perfil</a></td>
+                    </tr>
+                    {% empty %}<tr><td colspan="4" class="text-center py-4 text-muted">No hay lectores bloqueados.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Resultados del Buscador Global (por término 'q') -->
+{% if q %}
+<div class="row g-4">
+    <!-- Libros Encontrados -->
+    <div class="col-12 col-md-6">
+        <div class="card-premium h-100 p-4">
+            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="bi bi-journal-bookmark text-primary me-2"></i>Libros Coincidentes ({{ libros_res.count }})</h6>
+            <div class="list-group list-group-flush">
+                {% for l in libros_res %}
+                <a href="{% url 'libro_detail' l.id %}" class="list-group-item list-group-item-action px-0 py-2 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-semibold">{{ l.titulo }}</div>
+                        <small class="text-muted">ISBN: {{ l.isbn|default:"S/I" }} | {{ l.autores.all|join:", " }}</small>
+                    </div>
+                    <span class="badge bg-primary rounded-pill">{{ l.ejemplares.count }} copias</span>
+                </a>
+                {% empty %}
+                <div class="text-muted small py-2">No se encontraron libros con "{{ q }}".</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Ejemplares Encontrados -->
+    <div class="col-12 col-md-6">
+        <div class="card-premium h-100 p-4">
+            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="bi bi-qr-code text-success me-2"></i>Ejemplares Físicos Coincidentes ({{ ejemplares_res.count }})</h6>
+            <div class="list-group list-group-flush">
+                {% for e in ejemplares_res %}
+                <a href="{% url 'libro_detail' e.libro.id %}" class="list-group-item list-group-item-action px-0 py-2 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-semibold">{{ e.codigo }}</div>
+                        <small class="text-muted">Obra: {{ e.libro.titulo|truncatechars:35 }}</small>
+                    </div>
+                    <span class="badge {% if e.estado == 'disponible' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ e.get_estado_display }}</span>
+                </a>
+                {% empty %}
+                <div class="text-muted small py-2">No se encontraron códigos de ejemplar con "{{ q }}".</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Usuarios Encontrados -->
+    <div class="col-12 col-md-6">
+        <div class="card-premium h-100 p-4">
+            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="bi bi-people text-info me-2"></i>Usuarios / Lectores Coincidentes ({{ usuarios_res.count }})</h6>
+            <div class="list-group list-group-flush">
+                {% for u in usuarios_res %}
+                <a href="{% url 'usuario_detail' u.id %}" class="list-group-item list-group-item-action px-0 py-2 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-semibold">{{ u.get_full_name|default:u.username }}</div>
+                        <small class="text-muted">Usuario: {{ u.username }} {% if u.perfil %}| DNI: {{ u.perfil.dni }}{% endif %}</small>
+                    </div>
+                    <span class="badge bg-light text-dark border">{{ u.perfil.get_rol_display|default:"Estándar" }}</span>
+                </a>
+                {% empty %}
+                <div class="text-muted small py-2">No se encontraron lectores o DNI con "{{ q }}".</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Préstamos Encontrados -->
+    <div class="col-12 col-md-6">
+        <div class="card-premium h-100 p-4">
+            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="bi bi-arrow-left-right text-warning me-2"></i>Préstamos Coincidentes ({{ prestamos_res.count }})</h6>
+            <div class="list-group list-group-flush">
+                {% for p in prestamos_res %}
+                <a href="{% url 'prestamo_detail' p.id %}" class="list-group-item list-group-item-action px-0 py-2 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-semibold">Préstamo #{{ p.id }} - {{ p.ejemplar.codigo }}</div>
+                        <small class="text-muted">Lector: {{ p.usuario.username }} | {{ p.ejemplar.libro.titulo|truncatechars:25 }}</small>
+                    </div>
+                    <span class="badge {% if p.estado == 'activo' %}bg-warning text-dark{% else %}bg-success{% endif %}">{{ p.get_estado_display }}</span>
+                </a>
+                {% empty %}
+                <div class="text-muted small py-2">No se encontraron préstamos con "{{ q }}".</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% elif not filtro %}
+<div class="text-center py-5 text-muted">
+    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+    Ingresa un término de búsqueda arriba o haz clic en alguno de los filtros rápidos para consultar la información en tiempo real.
+</div>
+{% endif %}
+{% endblock %}

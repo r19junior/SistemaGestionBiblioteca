@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Libros | BiblioTech{% endblock %}
+{% block header_title %}Catálogo Bibliográfico de Libros{% endblock %}
+
+{% block content %}
+<div class="card-premium">
+    <div class="card-header-clean">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-journal-bookmark-fill fs-4 text-warning"></i>
+            <div>
+                <h5 class="fw-bold mb-0">Catálogo de Libros</h5>
+                <small class="text-muted">Administra los títulos, ISBN y fichas bibliográficas</small>
+            </div>
+        </div>
+        {% if user.is_superuser or not user.perfil or user.perfil.rol != 'lector' %}
+        <a href="{% url 'libro_create' %}" class="btn btn-primary-custom">
+            <i class="bi bi-plus-lg"></i> Nuevo Libro
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="p-4 bg-light border-bottom">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-12 col-md-6 col-lg-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white text-muted border-end-0">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="q" value="{{ request.GET.q }}" class="form-control border-start-0" placeholder="Buscar por título o código ISBN...">
+                </div>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-dark px-4">Buscar</button>
+                {% if request.GET.q %}
+                    <a href="{% url 'libro_list' %}" class="btn btn-outline-secondary">Limpiar</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-custom">
+            <thead>
+                <tr>
+                    <th>Título e ISBN</th>
+                    <th>Autores</th>
+                    <th>Categorías</th>
+                    <th>Editorial</th>
+                    <th>Ejemplares</th>
+                    <th class="text-end" style="width: 150px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for libro in libros %}
+                <tr>
+                    <td>
+                        <a href="{% url 'libro_detail' libro.id %}" class="fw-bold text-decoration-none text-dark d-block hover-primary">
+                            {{ libro.titulo }}
+                        </a>
+                        <small class="text-muted"><i class="bi bi-upc-scan me-1"></i>{{ libro.isbn|default:"Sin ISBN" }}</small>
+                        {% if libro.anio_publicacion %}
+                            <span class="badge bg-light text-secondary border ms-1">{{ libro.anio_publicacion }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-1">
+                            {% for autor in libro.autores.all %}
+                                <span class="badge bg-indigo-light text-dark">{{ autor.nombre }} {{ autor.apellido }}</span>
+                            {% empty %}
+                                <span class="text-muted small">Sin autores</span>
+                            {% endfor %}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-1">
+                            {% for cat in libro.categorias.all %}
+                                <span class="badge bg-emerald-light text-dark">{{ cat.nombre }}</span>
+                            {% empty %}
+                                <span class="text-muted small">-</span>
+                            {% endfor %}
+                        </div>
+                    </td>
+                    <td>
+                        {% if libro.editorial %}
+                            <span class="fw-semibold text-secondary">{{ libro.editorial.nombre }}</span>
+                        {% else %}
+                            <span class="text-muted small">Sin editorial</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'libro_detail' libro.id %}" class="text-decoration-none">
+                            <span class="badge bg-primary rounded-pill px-3 py-1">
+                                <i class="bi bi-collection-fill me-1"></i> {{ libro.ejemplares.count }} copias
+                            </span>
+                        </a>
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'libro_detail' libro.id %}" class="btn-action-icon me-1" title="Ver Detalle y Ejemplares">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        {% if user.is_superuser or not user.perfil or user.perfil.rol != 'lector' %}
+                        <a href="{% url 'libro_update' libro.id %}" class="btn-action-icon me-1" title="Editar">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+                        <a href="{% url 'libro_delete' libro.id %}" class="btn-action-icon delete" title="Eliminar">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="bi bi-journal-x fs-1 d-block mb-2"></i>
+                        No se encontraron libros en el catálogo.{% if request.GET.q %} Intenta con otro término de búsqueda.{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="p-3 border-top d-flex justify-content-between align-items-center bg-light">
+        <small class="text-muted">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</small>
+        <nav aria-label="Paginación de libros">
+            <ul class="pagination pagination-sm mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Anterior</a>
+                    </li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Siguiente</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

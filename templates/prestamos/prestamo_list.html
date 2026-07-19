@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}Préstamos y Circulación | BiblioTech{% endblock %}
+{% block header_title %}Control y Registro de Préstamos Bibliográficos{% endblock %}
+
+{% block content %}
+<div class="card-premium">
+    <div class="card-header-clean">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-arrow-left-right fs-4 text-primary"></i>
+            <div>
+                <h5 class="fw-bold mb-0">Listado de Préstamos</h5>
+                <small class="text-muted">Administra la circulación del inventario, fechas límite y devoluciones</small>
+            </div>
+        </div>
+        <a href="{% url 'prestamo_create' %}" class="btn btn-primary-custom">
+            <i class="bi bi-plus-lg"></i> Registrar Nuevo Préstamo
+        </a>
+    </div>
+
+    <div class="p-4 bg-light border-bottom">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-12 col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white text-muted border-end-0">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="q" value="{{ request.GET.q }}" class="form-control border-start-0" placeholder="Buscar por código de ejemplar, libro o lector...">
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <select name="estado" class="form-select">
+                    <option value="">-- Todos los estados --</option>
+                    {% for key, val in estados %}
+                        <option value="{{ key }}" {% if request.GET.estado == key %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-dark px-4">Filtrar</button>
+                {% if request.GET.q or request.GET.estado %}
+                    <a href="{% url 'prestamo_list' %}" class="btn btn-outline-secondary">Limpiar</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-custom">
+            <thead>
+                <tr>
+                    <th># ID</th>
+                    <th>Libro & Ejemplar</th>
+                    <th>Lector / Usuario</th>
+                    <th>Fechas (Préstamo / Límite)</th>
+                    <th>Estado</th>
+                    <th class="text-end" style="width: 140px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for prestamo in prestamos %}
+                <tr>
+                    <td class="fw-bold text-muted">
+                        #{{ prestamo.id }}
+                    </td>
+                    <td>
+                        <a href="{% url 'prestamo_detail' prestamo.id %}" class="fw-bold text-decoration-none text-dark hover-primary d-block">
+                            {{ prestamo.ejemplar.libro.titulo }}
+                        </a>
+                        <span class="font-monospace bg-light border px-2 py-0 rounded small text-secondary">
+                            <i class="bi bi-qr-code me-1"></i>{{ prestamo.ejemplar.codigo }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'usuario_detail' prestamo.usuario.id %}" class="text-decoration-none text-dark fw-semibold">
+                            {{ prestamo.usuario.get_full_name|default:prestamo.usuario.username }}
+                        </a>
+                        <small class="text-muted d-block">@{{ prestamo.usuario.username }}</small>
+                    </td>
+                    <td>
+                        <div class="small"><span class="text-muted">Prestado:</span> {{ prestamo.fecha_prestamo|date:"d/m/Y" }}</div>
+                        <div class="small {% if prestamo.esta_retrasado %}text-danger fw-bold{% else %}text-muted{% endif %}">
+                            <span class="text-muted">Límite:</span> {{ prestamo.fecha_limite|date:"d/m/Y" }}
+                        </div>
+                    </td>
+                    <td>
+                        {% if prestamo.estado == 'activo' %}
+                            {% if prestamo.esta_retrasado %}
+                                <span class="badge bg-danger px-3 py-1 shadow-sm"><i class="bi bi-exclamation-triangle-fill me-1"></i>Vencido</span>
+                            {% else %}
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-1">
+                                    <i class="bi bi-clock me-1"></i>Activo
+                                </span>
+                            {% endif %}
+                        {% elif prestamo.estado == 'devuelto' %}
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 px-3 py-1">
+                                <i class="bi bi-check-all me-1"></i>Devuelto
+                            </span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">{{ prestamo.get_estado_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'prestamo_detail' prestamo.id %}" class="btn-action-icon me-1" title="Ver Detalle y/o Devolver">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        {% if prestamo.estado == 'activo' %}
+                            <a href="{% url 'prestamo_detail' prestamo.id %}" class="btn btn-sm btn-primary-custom" title="Registrar Devolución">
+                                <i class="bi bi-box-arrow-in-down-left"></i> Devolver
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="bi bi-arrow-left-right fs-1 d-block mb-2"></i>
+                        No se encontraron registros de préstamos en circulación.{% if request.GET.q %} Intenta con otro término de búsqueda.{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="p-3 border-top d-flex justify-content-between align-items-center bg-light">
+        <small class="text-muted">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</small>
+        <nav aria-label="Paginación de préstamos">
+            <ul class="pagination pagination-sm mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Anterior</a>
+                    </li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Siguiente</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

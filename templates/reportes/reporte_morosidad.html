@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block title %}Reporte de Morosidad y Multas | BiblioTech{% endblock %}
+{% block header_title %}Seguimiento de Préstamos Vencidos y Multas Impagas{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Sección 1: Préstamos Activos Vencidos -->
+    <div class="col-12">
+        <div class="card-premium">
+            <div class="card-header-clean bg-danger bg-opacity-10">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-exclamation-octagon-fill fs-4 text-danger"></i>
+                    <div>
+                        <h5 class="fw-bold mb-0 text-danger">Préstamos Activos Vencidos (Requieren Devolución Inmediata)</h5>
+                        <small class="text-muted">Total de ejemplares pendientes fuera de plazo: {{ prestamos_vencidos.count }}</small>
+                    </div>
+                </div>
+                <button onclick="window.print()" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-printer"></i> Imprimir Reporte
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-custom">
+                    <thead>
+                        <tr>
+                            <th>Libro / Código</th>
+                            <th>Lector Moroso</th>
+                            <th>Contacto</th>
+                            <th>Fecha Límite</th>
+                            <th>Días Excedidos</th>
+                            <th class="text-end">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in prestamos_vencidos %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold text-dark">{{ p.ejemplar.libro.titulo }}</div>
+                                <span class="badge bg-light text-dark border">{{ p.ejemplar.codigo }}</span>
+                            </td>
+                            <td>
+                                <a href="{% url 'usuario_detail' p.usuario.id %}" class="fw-semibold text-decoration-none">
+                                    {{ p.usuario.get_full_name|default:p.usuario.username }}
+                                </a>
+                                {% if p.usuario.perfil.bloqueado %}
+                                    <span class="badge bg-danger ms-1">Bloqueado</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if p.usuario.perfil.telefono %}
+                                    <i class="bi bi-telephone me-1 text-muted"></i>{{ p.usuario.perfil.telefono }}
+                                {% else %}
+                                    <span class="text-muted small">Sin teléfono</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="text-danger fw-bold">{{ p.fecha_limite|date:"d/m/Y" }}</span></td>
+                            <td>
+                                <span class="badge bg-danger rounded-pill px-3 py-1">
+                                    <i class="bi bi-alarm-fill me-1"></i> Retrasado
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'prestamo_detail' p.id %}" class="btn btn-sm btn-danger">
+                                    <i class="bi bi-box-arrow-in-right"></i> Registrar Devolución
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-success fw-semibold">
+                                <i class="bi bi-check-circle fs-3 d-block mb-1"></i>
+                                ¡Excelentes noticias! No hay préstamos activos con plazos vencidos.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección 2: Multas Pendientes de Cobro -->
+    <div class="col-12 col-lg-7">
+        <div class="card-premium h-100">
+            <div class="card-header-clean">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-cash-coin fs-4 text-warning"></i>
+                    <div>
+                        <h5 class="fw-bold mb-0">Multas Impagas Pendientes de Cobro</h5>
+                        <small class="text-muted">Multas generadas por devoluciones con retraso</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-custom">
+                    <thead>
+                        <tr>
+                            <th>Lector</th>
+                            <th>Libro / Devolución</th>
+                            <th>Retraso</th>
+                            <th>Monto</th>
+                            <th class="text-end">Cobrar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in multas_pendientes %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ m.devolucion.prestamo.usuario.get_full_name|default:m.devolucion.prestamo.usuario.username }}</div>
+                            </td>
+                            <td>
+                                <div class="small fw-semibold">{{ m.devolucion.prestamo.ejemplar.libro.titulo|truncatechars:28 }}</div>
+                                <small class="text-muted">Devuelto: {{ m.devolucion.fecha_devolucion|date:"d/m/Y" }}</small>
+                            </td>
+                            <td><span class="badge bg-light text-danger border">{{ m.devolucion.dias_retraso }} días</span></td>
+                            <td class="fw-bold text-danger fs-6">S/ {{ m.monto_total|stringformat:".2f" }}</td>
+                            <td class="text-end">
+                                <form method="post" action="{% url 'pagar_multa' m.id %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        <i class="bi bi-check2"></i> Cobrar
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">No hay multas impagas en el sistema.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección 3: Lectores Sancionados / Bloqueados -->
+    <div class="col-12 col-lg-5">
+        <div class="card-premium h-100">
+            <div class="card-header-clean">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-person-fill-slash fs-4 text-danger"></i>
+                    <div>
+                        <h5 class="fw-bold mb-0">Directorio de Lectores Bloqueados</h5>
+                        <small class="text-muted">Usuarios suspendidos de nuevos préstamos</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-custom">
+                    <thead>
+                        <tr>
+                            <th>Usuario / DNI</th>
+                            <th>Teléfono</th>
+                            <th class="text-end">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for l in lectores_bloqueados %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold text-dark">{{ l.user.get_full_name|default:l.user.username }}</div>
+                                <small class="text-muted">DNI: {{ l.dni }}</small>
+                            </td>
+                            <td>{{ l.telefono|default:"N/A" }}</td>
+                            <td class="text-end">
+                                <a href="{% url 'usuario_update' l.user.id %}" class="btn btn-sm btn-outline-primary">
+                                    Desbloquear
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center py-4 text-muted">No hay usuarios bloqueados actualmente.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
